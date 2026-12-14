@@ -1,0 +1,22 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Downloads gerados pelo programa
+downloads/
+
+# Editores
+.idea/
+.vscode/
+
+# Cookies (dão acesso à sua conta!)
+cookies*.txt
+*.cookies
+
+# Build do Windows
+_build/
+*.spec

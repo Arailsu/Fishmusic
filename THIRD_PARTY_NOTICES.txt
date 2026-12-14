@@ -1,0 +1,17 @@
+Componentes de terceiros distribuídos com o instalador do Windows
+=================================================================
+
+Este programa não é afiliado ao YouTube nem ao Google.
+
+yt-dlp         https://github.com/yt-dlp/yt-dlp                (Unlicense / domínio público)
+FFmpeg         https://ffmpeg.org                               (GPL v3, build estático)
+               Builds: https://github.com/yt-dlp/FFmpeg-Builds
+               Código-fonte: https://github.com/FFmpeg/FFmpeg
+Deno           https://github.com/denoland/deno                 (MIT)
+Python / Tcl/Tk  https://www.python.org                         (PSF License / BSD)
+PyInstaller    https://github.com/pyinstaller/pyinstaller      (GPL v2+ com exceção
+               para programas gerados)
+
+O FFmpeg é um programa independente, executado em um processo separado.
+Seu código-fonte e as instruções de compilação estão disponíveis nos
+endereços acima.

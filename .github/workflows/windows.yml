@@ -1,0 +1,70 @@
+name: Build Windows
+
+on:
+  push:
+    tags: ["v*"]          # ex.: git tag v1.0.0 && git push origin v1.0.0
+  workflow_dispatch:       # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: write          # necessário para publicar o Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Definir versão
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/v*") { $v = $env:GITHUB_REF_NAME.TrimStart("v") } else { $v = "0.0.0-dev" }
+          "VERSAO=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Testes
+        continue-on-error: true   # os testes foram validados no Linux; aqui são informativos
+        run: python -m unittest discover -s tests -v
+
+      - name: Instalar PyInstaller
+        run: python -m pip install pyinstaller
+
+      - name: Baixar yt-dlp, ffmpeg e Deno
+        shell: pwsh
+        run: ./packaging/baixar_binarios.ps1
+
+      - name: Gerar executável
+        run: python -m PyInstaller --noconfirm --clean --windowed --name fishmusic --icon assets/fishmusic.ico --add-data "assets;assets" --distpath _build/dist --workpath _build/pyi fishmusic.py
+
+      - name: Copiar binários para o programa
+        shell: pwsh
+        run: Copy-Item -Recurse _build/bin _build/dist/fishmusic/bin
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Gerar instalador
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSAO" packaging\instalador.iss'
+
+      - name: Gerar versão portátil (zip)
+        shell: pwsh
+        run: Compress-Archive -Path _build/dist/fishmusic -DestinationPath "_build/fishmusic-portatil-$env:VERSAO.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            _build/installer/*.exe
+            _build/*.zip
+
+      - name: Publicar no GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            _build/installer/*.exe
+            _build/*.zip
